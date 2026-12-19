@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Workshop | EventSync</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172b45;
+    margin: 0;
+}
+
+header {
+    background: #10243b;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header a {
+    color: #2dd4bf;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+main {
+    max-width: 800px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.panel {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+}
+
+h2 {
+    margin: 0 0 22px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7e0e9;
+    border-radius: 7px;
+    font: 14px Arial;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+button {
+    background: #087f83;
+    color: white;
+    border: 0;
+    padding: 13px 20px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #066568;
+}
+
+.cancel {
+    display: inline-block;
+    margin-left: 12px;
+    color: #64748b;
+    text-decoration: none;
+}
+
+.flash {
+    padding: 12px;
+    background: #e7f7f5;
+    color: #087f83;
+    margin-bottom: 15px;
+    border-radius: 7px;
+}
+
+@media(max-width: 600px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>EventSync. | Edit Workshop</strong>
+    <a href="{{ url_for('organizer_events') }}">← Back</a>
+</header>
+
+<main>
+    <section class="panel">
+
+        <h2>Edit Workshop Details</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="grid">
+
+                <div>
+                    <label>Workshop Name</label>
+                    <input
+                        type="text"
+                        name="title"
+                        value="{{ event.title }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Session Name</label>
+                    <input
+                        type="text"
+                        name="session_title"
+                        value="{{ workshop_session.title }}"
+                        required
+                    >
+                </div>
+
+                <div class="full">
+                    <label>Description</label>
+                    <textarea name="description">{{ event.description or '' }}</textarea>
+                </div>
+
+                <div>
+                    <label>Location</label>
+                    <input
+                        type="text"
+                        name="location"
+                        value="{{ event.location }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Workshop Date</label>
+                    <input
+                        type="date"
+                        name="event_date"
+                        value="{{ event.event_date.strftime('%Y-%m-%d') }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Start Time</label>
+                    <input
+                        type="time"
+                        name="start_time"
+                        value="{{ workshop_session.start_time.strftime('%H:%M') }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>End Time</label>
+                    <input
+                        type="time"
+                        name="end_time"
+                        value="{{ workshop_session.end_time.strftime('%H:%M') }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Seat Capacity</label>
+                    <input
+                        type="number"
+                        name="capacity"
+                        min="1"
+                        value="{{ workshop_session.capacity }}"
+                        required
+                    >
+                </div>
+
+                <div class="full">
+
+                    <button type="submit">
+                        Save Changes
+                    </button>
+
+                    <a class="cancel" href="{{ url_for('organizer_events') }}">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+</main>
+
+</body>
+</html>

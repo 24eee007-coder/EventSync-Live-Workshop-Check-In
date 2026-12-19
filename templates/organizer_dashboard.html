@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizer Dashboard | EventSync</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fa;color:#172b45}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#10243b;color:white;padding:28px 20px;flex-shrink:0}
+.brand{font-size:28px;font-weight:bold}
+.brand span{color:#2dd4bf}
+.sub{font-size:10px;color:#91a5bc;letter-spacing:1.5px;margin:8px 0 40px}
+.nav-title{font-size:10px;color:#8296ac;margin:25px 10px 12px;letter-spacing:1.5px}
+.nav{display:block;text-decoration:none;color:#cbd5e1;padding:13px;border-radius:9px;margin-bottom:8px;font-size:14px}
+.nav:hover,.nav.active{background:#203d5b;color:#2dd4bf}
+.main{flex:1;min-width:0;padding:30px 38px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+.top h2{font-size:22px}
+.profile{background:white;padding:11px 18px;border-radius:25px}
+.welcome{padding:35px;border-radius:17px;background:linear-gradient(120deg,#153653,#087f83);color:white;margin-bottom:28px}
+.welcome h1{font-size:28px;margin-bottom:12px}
+.welcome p{color:#d6e8ec;line-height:1.7;margin-bottom:22px}
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:7px;padding:10px 15px;font-weight:bold;font-size:13px;cursor:pointer}
+.primary{background:#2dd4bf;color:#10243b}
+.audit-link{display:inline-block;text-decoration:none;background:#203d5b;color:#2dd4bf;padding:11px 16px;border-radius:8px;font-size:13px;font-weight:bold;margin-bottom:18px}
+.audit-link:hover{background:#087f83;color:white}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0 32px}
+.stat{background:white;padding:22px;border-radius:13px;border:1px solid #e5ebf1}
+.stat p{color:#718096;font-size:13px;margin-bottom:12px}
+.stat h2{font-size:28px;color:#087f83}
+.section-title{font-size:20px;margin:28px 0 16px}
+.table-wrap{background:white;border-radius:14px;border:1px solid #e5ebf1;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:950px}
+th,td{text-align:left;padding:15px;border-bottom:1px solid #edf1f5;font-size:13px}
+th{background:#f8fafc;color:#64748b}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.small-btn{padding:8px 10px;font-size:12px;border-radius:6px;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+.view{background:#e5f5f3;color:#087f83}
+.edit{background:#eaf0ff;color:#3456a1}
+.report{background:#fff4df;color:#996000}
+.delete{background:#ffe9e9;color:#b42318}
+.empty{padding:28px;text-align:center;color:#718096}
+.footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:35px;line-height:1.8}
+.live-status{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0 18px;font-size:12px;color:#64748b}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block}
+.live-status.offline .status-dot{background:#dc2626}
+.live-status.offline{color:#b42318}
+
+/* Attendance Analytics */
+.analytics-heading{margin:32px 0 15px;font-size:20px}
+.analytics-card{background:white;border:1px solid #e5ebf1;border-radius:14px;padding:20px;margin-bottom:14px}
+.analytics-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.analytics-name{font-size:15px;font-weight:bold}
+.analytics-percent{font-size:20px;font-weight:bold;color:#087f83}
+.analytics-details{display:flex;gap:20px;flex-wrap:wrap;color:#64748b;font-size:12px;margin-bottom:13px}
+.progress-track{height:11px;background:#e8eef3;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#087f83,#2dd4bf);border-radius:20px;transition:width .4s ease;width:0}
+.analytics-note{font-size:11px;color:#94a3b8;margin-top:10px}
+
+@media(max-width:950px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+    .layout{display:block}
+    .sidebar{width:100%}
+    .main{padding:20px 14px}
+    .stats{grid-template-columns:1fr 1fr}
+    .welcome{padding:24px}
+    .welcome h1{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="brand">Event<span>Sync.</span></div>
+    <div class="sub">LIVE WORKSHOP MANAGEMENT</div>
+
+    <div class="nav-title">WORKSPACE</div>
+
+    <a href="{{ url_for('dashboard') }}" class="nav active">🏠 Dashboard</a>
+
+    <a href="{{ url_for('organizer_events') }}" class="nav">📅 Manage Workshops</a>
+
+    <a href="{{ url_for('organizer_audit_logs') }}" class="nav">📋 Audit Logs</a>
+
+    <div class="nav-title">ACCOUNT</div>
+
+    <a href="{{ url_for('logout') }}" class="nav">↪ Logout</a>
+</aside>
+
+<main class="main">
+
+    <header class="top">
+        <h2>Organizer Workspace</h2>
+        <div class="profile">👤 {{ user.name }}</div>
+    </header>
+
+    <section class="welcome">
+        <h1>Welcome back, {{ user.name }}! 👋</h1>
+
+        <p>
+            Manage workshops, participant registrations
+            and attendance from one place.
+        </p>
+
+        <a href="{{ url_for('organizer_events') }}"
+           class="btn primary">
+            + Create New Workshop
+        </a>
+    </section>
+
+    <a href="{{ url_for('organizer_audit_logs') }}"
+       class="audit-link">
+        📋 View Audit Logs →
+    </a>
+
+    <h2 class="section-title">Workshop Overview</h2>
+
+    <div class="live-status" id="liveStatus">
+        <span class="status-dot"></span>
+
+        <span id="connectionText">
+            Connecting to live updates...
+        </span>
+
+        <span>|</span>
+
+        <span>
+            Last updated:
+            <span id="lastUpdated">Waiting...</span>
+        </span>
+    </div>
+
+    <section class="stats">
+
+        <div class="stat">
+            <p>Total Workshops</p>
+            <h2 id="totalEvents">{{ total_events }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Total Sessions</p>
+            <h2 id="totalSessions">{{ total_sessions }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Registrations</p>
+            <h2 id="totalRegistrations">{{ total_registrations }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Attendance Marked</p>
+            <h2 id="totalAttendance">{{ total_attendance }}</h2>
+        </div>
+
+    </section>
+
+    <!-- Attendance Analytics -->
+
+    <h2 class="analytics-heading">
+        📊 Attendance Analytics
+    </h2>
+
+    {% if event_details %}
+
+        {% for item in event_details %}
+
+            {% set percentage = (
+                (item.attended / item.registered * 100)
+                if item.registered else 0
+            )|round(1) %}
+
+            <div class="analytics-card">
+
+                <div class="analytics-top">
+
+                    <div class="analytics-name">
+                        {{ item.event.title }}
+                    </div>
+
+                    <div class="analytics-percent">
+                        {{ percentage }}%
+                    </div>
+
+                </div>
+
+                <div class="analytics-details">
+
+                    <span>
+                        👥 Registered: {{ item.registered }}
+                    </span>
+
+                    <span>
+                        ✓ Attended: {{ item.attended }}
+                    </span>
+
+                    <span>
+                        ⌛ Not Attended:
+                        {{ item.registered - item.attended }}
+                    </span>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <div class="progress-fill"
+                         data-width="{{ percentage }}">
+                    </div>
+
+                </div>
+
+                <div class="analytics-note">
+                    Attendance percentage =
+                    Attended participants / Registered participants × 100
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            No workshop analytics available yet.
+        </div>
+
+    {% endif %}
+
+    <h2 class="section-title">Your Workshops</h2>
+
+    <div class="table-wrap">
+
+        {% if event_details %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Workshop</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                    <th>Registered</th>
+                    <th>Attended</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for item in event_details %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ item.event.title }}</strong>
+                    </td>
+
+                    <td>
+                        {{ item.event.event_date.strftime('%d-%m-%Y') }}
+                    </td>
+
+                    <td>
+                        {{ item.event.location }}
+                    </td>
+
+                    <td>{{ item.registered }}</td>
+
+                    <td>{{ item.attended }}</td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            <a class="small-btn view"
+                               href="{{ url_for('organizer_participants', event_id=item.event.id) }}">
+                                Participants
+                            </a>
+
+                            <a class="small-btn report"
+                               href="{{ url_for('organizer_attendance', event_id=item.event.id) }}">
+                                Attendance
+                            </a>
+
+                            <a class="small-btn edit"
+                               href="{{ url_for('edit_event', event_id=item.event.id) }}">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_event', event_id=item.event.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this workshop?');">
+
+                                <button class="small-btn delete"
+                                        type="submit">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>No workshops created yet.</h3>
+            <p>Create your first workshop to get started.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="footer">
+        EventSync – Live Workshop Check-In System<br>
+        Powered by Python Flask
+    </div>
+
+</main>
+</div>
+
+<script>
+
+// Set Attendance Analytics progress bars
+document.querySelectorAll(".progress-fill").forEach(function(bar) {
+    const percentage = parseFloat(bar.dataset.width) || 0;
+    const safePercentage = Math.min(100, Math.max(0, percentage));
+    bar.style.width = safePercentage + "%";
+});
+
+const liveStatus = document.getElementById("liveStatus");
+
+const connectionText =
+    document.getElementById("connectionText");
+
+const lastUpdated =
+    document.getElementById("lastUpdated");
+
+let requestInProgress = false;
+
+async function refreshLiveStats() {
+
+    if (requestInProgress) return;
+
+    requestInProgress = true;
+
+    try {
+
+        const response = await fetch(
+            "{{ url_for('organizer_live_stats') }}",
+            {
+                method: "GET",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Server connection failed");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("totalEvents").textContent =
+            data.total_events;
+
+        document.getElementById("totalSessions").textContent =
+            data.total_sessions;
+
+        document.getElementById("totalRegistrations").textContent =
+            data.total_registrations;
+
+        document.getElementById("totalAttendance").textContent =
+            data.total_attendance;
+
+        lastUpdated.textContent =
+            data.updated_at || new Date().toLocaleTimeString();
+
+        connectionText.textContent =
+            "Live updates connected";
+
+        liveStatus.classList.remove("offline");
+
+    } catch (error) {
+
+        connectionText.textContent =
+            "Connection lost – waiting to reconnect";
+
+        liveStatus.classList.add("offline");
+
+    } finally {
+
+        requestInProgress = false;
+
+    }
+}
+
+refreshLiveStats();
+
+setInterval(refreshLiveStats, 5000);
+
+</script>
+
+</body>
+</html>

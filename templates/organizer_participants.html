@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registered Participants | EventSync</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f3f6fa;
+    color:#172b45;
+    margin:0;
+}
+
+header{
+    background:#10243b;
+    color:white;
+    padding:20px 30px;
+}
+
+header a{
+    color:#2dd4bf;
+    text-decoration:none;
+    float:right;
+}
+
+main{
+    max-width:1200px;
+    margin:30px auto;
+    padding:0 18px;
+}
+
+.panel{
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+}
+
+h2{margin:0 0 8px}
+
+p.sub{
+    color:#718096;
+    margin-bottom:22px;
+}
+
+.filter-area{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.search-box,.filter-select{
+    padding:12px 14px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    font-size:13px;
+    outline:none;
+    background:white;
+}
+
+.search-box{
+    flex:1;
+    min-width:220px;
+}
+
+.search-box:focus,.filter-select:focus{
+    border-color:#087f83;
+    box-shadow:0 0 0 2px #087f8320;
+}
+
+.result-info{
+    color:#64748b;
+    font-size:13px;
+    margin-bottom:15px;
+}
+
+.wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:950px;
+}
+
+th,td{
+    text-align:left;
+    padding:14px;
+    border-bottom:1px solid #edf1f5;
+    font-size:13px;
+    vertical-align:top;
+}
+
+th{
+    background:#f8fafc;
+    color:#64748b;
+}
+
+.present{
+    color:#087f83;
+    font-weight:bold;
+}
+
+.pending{
+    color:#b7791f;
+    font-weight:bold;
+}
+
+.empty{
+    padding:30px;
+    text-align:center;
+    color:#718096;
+}
+
+.token-item{
+    border:1px solid #e2e8f0;
+    border-radius:8px;
+    padding:10px;
+    margin-bottom:8px;
+    min-width:145px;
+}
+
+.token-active{color:#087f83;font-weight:bold}
+.token-expired{color:#b7791f;font-weight:bold}
+.token-revoked{color:#dc2626;font-weight:bold}
+
+.revoke-btn{
+    background:#dc3545;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:8px;
+    font-size:12px;
+}
+
+.revoke-btn:hover{background:#b91c1c}
+
+.no-token{
+    color:#94a3b8;
+    font-size:12px;
+}
+
+.token-date{
+    color:#64748b;
+    font-size:11px;
+    margin-top:5px;
+}
+
+.no-results{
+    display:none;
+    padding:30px;
+    text-align:center;
+    color:#718096;
+}
+
+@media(max-width:600px){
+    main{padding:0 10px}
+    .panel{padding:16px}
+    header{padding:18px}
+    .filter-area{flex-direction:column}
+    .search-box,.filter-select{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>EventSync. | Participants</strong>
+    <a href="{{ url_for('dashboard') }}">← Dashboard</a>
+</header>
+
+<main>
+
+<section class="panel">
+
+    <h2>{{ event.title }}</h2>
+    <p class="sub">Registered Participants and QR Token Management</p>
+
+    {% if participant_rows %}
+
+    <div class="filter-area">
+
+        <input
+            type="text"
+            id="participantSearch"
+            class="search-box"
+            placeholder="🔍 Search name, email, code or session..."
+        >
+
+        <select id="attendanceFilter" class="filter-select">
+            <option value="all">All Attendance</option>
+            <option value="present">Present</option>
+            <option value="pending">Not Checked In</option>
+        </select>
+
+    </div>
+
+    <div class="result-info" id="resultInfo">
+        Showing {{ participant_rows|length }} participants
+    </div>
+
+    <div class="wrap">
+
+    <table id="participantTable">
+
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Participant Name</th>
+                <th>Email</th>
+                <th>Participant Code</th>
+                <th>Session</th>
+                <th>Registered Date</th>
+                <th>Check-In</th>
+                <th>QR Token Status / Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for item in participant_rows %}
+
+            <tr class="participant-row"
+                data-attendance="{{ 'present' if item.checkin else 'pending' }}">
+
+                <td>{{ loop.index }}</td>
+
+                <td>{{ item.participant.name }}</td>
+
+                <td>{{ item.participant.email }}</td>
+
+                <td>{{ item.participant.participant_code }}</td>
+
+                <td>{{ item.session.title }}</td>
+
+                <td>
+                    {{ item.registration.registered_at.strftime('%d-%m-%Y')
+                       if item.registration.registered_at else '-' }}
+                </td>
+
+                <td>
+                    {% if item.checkin %}
+                        <span class="present">Present</span>
+                    {% else %}
+                        <span class="pending">Not Checked In</span>
+                    {% endif %}
+                </td>
+
+                <td>
+
+                    {% if item.qr_tokens %}
+
+                        {% for token in item.qr_tokens %}
+
+                            <div class="token-item">
+
+                                {% if token.is_revoked %}
+                                    <div class="token-revoked">Revoked</div>
+
+                                {% elif token.is_expired %}
+                                    <div class="token-expired">Expired</div>
+
+                                {% else %}
+                                    <div class="token-active">Active</div>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('revoke_qr_token', token_id=token.id) }}"
+                                        onsubmit="return confirm('Are you sure you want to revoke this QR token?');"
+                                    >
+                                        <button type="submit" class="revoke-btn">
+                                            Revoke Token
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <div class="token-date">
+                                    Created:
+                                    {{ token.created_at.strftime('%d-%m-%Y %I:%M %p')
+                                       if token.created_at else '-' }}
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <span class="no-token">No QR generated</span>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <div class="no-results" id="noResults">
+        <h3>No matching participants found.</h3>
+        <p>Try another search or attendance filter.</p>
+    </div>
+
+    </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No participants registered yet.</h3>
+        </div>
+
+    {% endif %}
+
+</section>
+
+</main>
+
+<script>
+const searchInput = document.getElementById("participantSearch");
+const attendanceFilter = document.getElementById("attendanceFilter");
+const rows = document.querySelectorAll(".participant-row");
+const resultInfo = document.getElementById("resultInfo");
+const noResults = document.getElementById("noResults");
+
+function filterParticipants(){
+
+    const searchValue = searchInput.value.toLowerCase().trim();
+    const attendanceValue = attendanceFilter.value;
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const rowText = row.textContent.toLowerCase();
+        const attendance = row.dataset.attendance;
+
+        const matchesSearch = rowText.includes(searchValue);
+
+        const matchesAttendance =
+            attendanceValue === "all" ||
+            attendance === attendanceValue;
+
+        if(matchesSearch && matchesAttendance){
+
+            row.style.display = "";
+            visibleCount++;
+
+        }else{
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+    resultInfo.textContent =
+        "Showing " + visibleCount + " of " + rows.length + " participants";
+
+    noResults.style.display =
+        visibleCount === 0 ? "block" : "none";
+}
+
+if(searchInput && attendanceFilter){
+
+    searchInput.addEventListener("input", filterParticipants);
+
+    attendanceFilter.addEventListener("change", filterParticipants);
+
+}
+</script>
+
+</body>
+</html>

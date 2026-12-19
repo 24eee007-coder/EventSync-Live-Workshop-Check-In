@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Dashboard | EventSync</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #172b4d;
+        }
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #10243b;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .brand span {
+            color: #26d0b0;
+        }
+
+        .sidebar p {
+            color: #9eb1c7;
+            font-size: 13px;
+            margin-bottom: 45px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 9px;
+            color: #d8e2ed;
+            text-decoration: none;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            background: #1d3d5d;
+            color: #35dfc0;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #718096;
+            margin-top: 7px;
+        }
+
+        .logout {
+            background: #10243b;
+            color: white;
+            padding: 11px 19px;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #123b59, #087f82);
+            padding: 30px;
+            border-radius: 17px;
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #d9f4f0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(20, 40, 70, 0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #087f82;
+        }
+
+        .section {
+            background: white;
+            padding: 26px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(20, 40, 70, 0.05);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .section-desc {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .checkin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .checkin-card {
+            border: 1px solid #e3eaf2;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .checkin-card h3 {
+            margin-bottom: 10px;
+            color: #123b59;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 15px 0 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dfeb;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #087f82;
+        }
+
+        button {
+            border: none;
+            padding: 13px 18px;
+            border-radius: 8px;
+            background: #087f82;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 17px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #06676a;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .camera-box {
+            width: 100%;
+            max-width: 400px;
+            margin: 15px auto;
+        }
+
+        #reader {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .scan-btn {
+            background: #123b59;
+        }
+
+        .stop-btn {
+            background: #c0392b;
+        }
+
+        .message {
+            padding: 13px 16px;
+            background: #e7f7f3;
+            color: #087f65;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .scan-status {
+            margin-top: 14px;
+            font-size: 14px;
+            color: #087f82;
+            line-height: 1.5;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .history-table th,
+        .history-table td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        .history-table th {
+            background: #f4f7fa;
+            color: #53657a;
+        }
+
+        .status {
+            color: #078567;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #718096;
+            padding: 15px 0;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .sidebar p {
+                margin-bottom: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .checkin-grid,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .history-table {
+                min-width: 600px;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">Event<span>Sync</span></div>
+    <p>Live Workshop Check-In</p>
+
+    <a href="{{ url_for('volunteer_dashboard') }}"
+       class="nav-link active">Dashboard</a>
+
+    <a href="#checkin" class="nav-link">Check-In</a>
+
+    <a href="#history" class="nav-link">Attendance History</a>
+
+    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+
+</aside>
+
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Volunteer Dashboard</h1>
+            <p>Welcome back, {{ user.name }}!</p>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+
+
+    <section class="welcome">
+        <h2>Workshop Attendance Center</h2>
+
+        <p>
+            Verify participant registrations using QR scanning
+            or manual participant code entry.
+        </p>
+    </section>
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Participant Registrations</h3>
+            <p>{{ total_registrations }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Attendance</h3>
+            <p>{{ total_attendance }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- PARTICIPANT VERIFICATION -->
+
+    <section class="section" id="checkin">
+
+        <h2>Participant Verification</h2>
+
+        <p class="section-desc">
+            Choose either QR scanning or manual participant code entry.
+        </p>
+
+
+        <div class="checkin-grid">
+
+
+            <!-- QR SCANNER -->
+
+            <div class="checkin-card">
+
+                <h3>QR Code Scanner</h3>
+
+                <p class="section-desc">
+                    Scan the participant's temporary EventSync QR pass.
+                    QR passes expire after 60 seconds.
+                </p>
+
+                <div class="camera-box">
+                    <div id="reader"></div>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('volunteer_checkin') }}"
+                      id="qrForm">
+
+                    <label>Scanned QR Information</label>
+
+                    <input
+                        type="text"
+                        name="qr_value"
+                        id="qr_data"
+                        placeholder="Scanned information appears here"
+                        readonly
+                        required
+                    >
+
+                    <button type="button"
+                            class="scan-btn"
+                            id="startScanButton"
+                            onclick="startScanner()">
+                        Start QR Scanner
+                    </button>
+
+                    <button type="button"
+                            class="stop-btn"
+                            onclick="stopScanner()">
+                        Stop Scanner
+                    </button>
+
+                    <button type="submit" id="verifyQRButton">
+                        Verify and Mark Attendance
+                    </button>
+
+                </form>
+
+                <p class="scan-status" id="scanStatus" aria-live="polite">
+                    Click Start QR Scanner to begin.
+                </p>
+
+            </div>
+
+
+            <!-- MANUAL CHECK-IN -->
+
+            <div class="checkin-card">
+
+                <h3>Manual Check-In</h3>
+
+                <p class="section-desc">
+                    Enter the participant code shown on their QR pass.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('volunteer_checkin') }}">
+
+                    <label>Participant Code</label>
+
+                    <input
+                        type="text"
+                        name="participant_code"
+                        placeholder="Example: A7B92C4D10"
+                        required
+                    >
+
+                    <label>Select Workshop Session</label>
+
+                    <select name="session_id" required>
+
+                        <option value="">Choose a session</option>
+
+                        {% for workshop_session in workshop_sessions %}
+
+                            <option value="{{ workshop_session.id }}">
+                                {{ workshop_session.title }}
+                                -
+                                {{ workshop_session.event.title }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit">
+                        Verify and Mark Attendance
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ATTENDANCE HISTORY -->
+
+    <section class="section" id="history">
+
+        <h2>Recent Attendance History</h2>
+
+        <p class="section-desc">
+            Latest participant check-in records.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Participant</th>
+                        <th>Participant Code</th>
+                        <th>Workshop</th>
+                        <th>Method</th>
+                        <th>Check-In Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent_checkins %}
+
+                        <tr>
+
+                            <td>
+                                {{ item.participant.name if item.participant else 'Unknown' }}
+                            </td>
+
+                            <td>
+                                {{ item.participant.participant_code if item.participant else '-' }}
+                            </td>
+
+                            <td>
+                                {{ item.session.title if item.session else '-' }}
+                            </td>
+
+                            <td>{{ item.method }}</td>
+
+                            <td>
+                                {% if item.checkin_time %}
+                                    {{ item.checkin_time.strftime('%d-%m-%Y %I:%M %p') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td class="status">Present</td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty">
+                                No attendance records yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+    let scanner = null;
+    let scannerStarting = false;
+    let qrDetected = false;
+
+    const qrInput = document.getElementById("qr_data");
+    const scanStatus = document.getElementById("scanStatus");
+    const startButton = document.getElementById("startScanButton");
+    const qrForm = document.getElementById("qrForm");
+
+    async function startScanner() {
+
+        if (scannerStarting) {
+            return;
+        }
+
+        if (scanner && scanner.isScanning) {
+            scanStatus.innerText = "Scanner is already running.";
+            return;
+        }
+
+        scannerStarting = true;
+        qrDetected = false;
+
+        qrInput.value = "";
+        startButton.disabled = true;
+
+        try {
+
+            if (!window.Html5Qrcode) {
+                throw new Error(
+                    "QR scanner library could not load. Check your internet connection."
+                );
+            }
+
+            if (!scanner) {
+                scanner = new Html5Qrcode("reader");
+            }
+
+            const cameras = await Html5Qrcode.getCameras();
+
+            if (!cameras || cameras.length === 0) {
+                throw new Error("No camera found on this device.");
+            }
+
+            scanStatus.innerText = "Starting camera...";
+
+            const camera = cameras.find(
+                item => item.label.toLowerCase().includes("back")
+            ) || cameras[0];
+
+            await scanner.start(
+                camera.id,
+                {
+                    fps: 10,
+                    qrbox: { width: 230, height: 230 }
+                },
+
+                async (decodedText) => {
+
+                    if (qrDetected) {
+                        return;
+                    }
+
+                    qrDetected = true;
+
+                    qrInput.value = decodedText.trim();
+
+                    scanStatus.innerText =
+                        "QR detected! Click Verify and Mark Attendance.";
+
+                    await stopScanner();
+
+                },
+
+                () => {}
+            );
+
+            scanStatus.innerText =
+                "Camera is active. Scan the participant QR code.";
+
+        } catch (error) {
+
+            scanStatus.innerText = "Camera error: " + error.message;
+
+        } finally {
+
+            scannerStarting = false;
+            startButton.disabled = false;
+
+        }
+
+    }
+
+
+    async function stopScanner() {
+
+        if (scanner && scanner.isScanning) {
+
+            try {
+
+                await scanner.stop();
+                scanner.clear();
+
+            } catch (error) {
+
+                console.error("Scanner stop error:", error);
+
+            }
+
+        }
+
+    }
+
+
+    qrForm.addEventListener("submit", function(event) {
+
+        const scannedValue = qrInput.value.trim();
+
+        if (!scannedValue) {
+
+            event.preventDefault();
+
+            scanStatus.innerText =
+                "Please scan a participant QR code first.";
+
+            return;
+        }
+
+        if (
+            !scannedValue.startsWith("EVENTSYNC_TOKEN|") &&
+            !scannedValue.startsWith("EVENTSYNC|")
+        ) {
+
+            event.preventDefault();
+
+            scanStatus.innerText =
+                "Invalid QR format. Please scan a valid EventSync QR pass.";
+
+            return;
+        }
+
+        scanStatus.innerText =
+            "Verifying QR pass. Please wait...";
+
+        document.getElementById("verifyQRButton").disabled = true;
+
+    });
+
+</script>
+
+</body>
+</html>

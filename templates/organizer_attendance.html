@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Report | EventSync</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    font-family:Arial;
+    background:#f3f6fa;
+    color:#172b45;
+    margin:0
+}
+
+header{
+    background:#10243b;
+    color:white;
+    padding:20px 30px
+}
+
+header a{
+    color:#2dd4bf;
+    text-decoration:none;
+    float:right
+}
+
+main{
+    max-width:1100px;
+    margin:30px auto;
+    padding:0 18px
+}
+
+.panel{
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    margin-bottom:22px
+}
+
+h2{margin:0 0 8px}
+
+.sub{
+    color:#718096;
+    margin-bottom:20px
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px
+}
+
+.stat{
+    padding:20px;
+    background:#f8fafc;
+    border-radius:10px
+}
+
+.stat p{
+    font-size:13px;
+    color:#718096;
+    margin-bottom:10px
+}
+
+.stat h2{
+    font-size:26px;
+    color:#087f83
+}
+
+.wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:650px
+}
+
+th,td{
+    text-align:left;
+    padding:14px;
+    border-bottom:1px solid #edf1f5;
+    font-size:13px
+}
+
+th{
+    background:#f8fafc;
+    color:#64748b
+}
+
+.present{
+    color:#087f83;
+    font-weight:bold
+}
+
+.absent{
+    color:#b7791f;
+    font-weight:bold
+}
+
+.empty{
+    padding:25px;
+    text-align:center;
+    color:#718096
+}
+
+.export-btn{
+    display:inline-block;
+    background:#087f83;
+    color:white;
+    padding:12px 20px;
+    border-radius:8px;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:20px
+}
+
+.export-btn:hover{
+    background:#066568
+}
+
+@media(max-width:600px){
+    .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>EventSync. | Attendance Report</strong>
+    <a href="{{ url_for('dashboard') }}">← Dashboard</a>
+</header>
+
+<main>
+
+    <section class="panel">
+
+        <h2>{{ event.title }}</h2>
+
+        <p class="sub">Workshop Attendance Summary</p>
+
+        <div class="stats">
+
+            <div class="stat">
+                <p>Total Registered</p>
+                <h2>{{ total_registered }}</h2>
+            </div>
+
+            <div class="stat">
+                <p>Present</p>
+                <h2>{{ total_attended }}</h2>
+            </div>
+
+            <div class="stat">
+                <p>Not Attended</p>
+                <h2>{{ total_absent }}</h2>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Participant Attendance Details</h2>
+
+        <p class="sub">
+            Attendance recorded through QR or manual check-in.
+        </p>
+
+        <a
+            href="{{ url_for('export_attendance_csv', event_id=event.id) }}"
+            class="export-btn">
+            ↓ Download Attendance CSV
+        </a>
+
+        <div class="wrap">
+
+        {% if report_rows %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Participant</th>
+                    <th>Email</th>
+                    <th>Session</th>
+                    <th>Attendance Status</th>
+                    <th>Check-In Method</th>
+                    <th>Check-In Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for item in report_rows %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ item.participant.name }}</td>
+
+                    <td>{{ item.participant.email }}</td>
+
+                    <td>{{ item.session.title }}</td>
+
+                    <td>
+                        {% if item.checkin %}
+                            <span class="present">Present</span>
+                        {% else %}
+                            <span class="absent">Not Attended</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ item.checkin.method if item.checkin else '-' }}
+                    </td>
+
+                    <td>
+                        {{ item.checkin.checkin_time.strftime('%d-%m-%Y %I:%M %p') if item.checkin else '-' }}
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+            <div class="empty">
+                No registrations available for this workshop.
+            </div>
+
+        {% endif %}
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

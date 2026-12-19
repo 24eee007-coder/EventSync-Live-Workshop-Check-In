@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSync Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">Event<span>Sync</span></div>
+    <p>Secure User Login</p>
+</header>
+
+<main class="container">
+    <section class="role-card" style="max-width:480px;margin:50px auto;">
+
+        <h2>Login to EventSync</h2>
+        <p style="margin:15px 0;">Enter your registered account details.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <label>Email Address</label>
+            <input type="email" name="email" required
+                   placeholder="Enter your email">
+
+            <label>Password</label>
+            <input type="password" name="password" required
+                   placeholder="Enter your password">
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p style="margin-top:22px;text-align:center;">
+            New participant?
+            <a href="{{ url_for('signup') }}"
+               style="color:#2196d2;font-weight:600;text-decoration:none;">
+                Create New Account
+            </a>
+        </p>
+
+        <p style="margin-top:20px;text-align:center;">
+            <a href="{{ url_for('home') }}">Back to Home</a>
+        </p>
+
+    </section>
+</main>
+
+</body>
+</html>

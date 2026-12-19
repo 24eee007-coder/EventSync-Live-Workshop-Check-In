@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSync | Live Workshop Check-In</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .home-login-btn {
+            display: inline-block;
+            background: #2196d2;
+            color: white;
+            padding: 11px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .home-login-btn:hover {
+            background: #1476ad;
+            transform: translateY(-2px);
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Event<span>Sync</span></div>
+
+    <p>Live Workshop Check-In System</p>
+
+    <!-- Single Login Button -->
+    <a href="{{ url_for('login') }}" class="home-login-btn">
+        Login
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <span class="tag">SMART EVENT MANAGEMENT</span>
+
+        <h1>Welcome to EventSync</h1>
+
+        <p>
+            Manage workshop registrations, verify participants
+            and track attendance in real time.
+        </p>
+    </section>
+
+    <h2 class="section-title">Choose Your Role</h2>
+
+    <section class="role-container">
+
+        <div class="role-card">
+            <div class="role-icon">👨‍💼</div>
+            <h3>Organizer</h3>
+            <p>Create workshops, manage sessions and monitor attendance.</p>
+        </div>
+
+        <div class="role-card">
+            <div class="role-icon">🎓</div>
+            <h3>Participant</h3>
+            <p>Register for workshops and receive your unique QR code.</p>
+        </div>
+
+        <div class="role-card">
+            <div class="role-icon">📋</div>
+            <h3>Volunteer Checker</h3>
+            <p>Verify participants using QR scanning or manual code entry.</p>
+        </div>
+
+    </section>
+
+    <section class="features">
+        <h2>Our Features</h2>
+
+        <div class="feature-container">
+
+            <div class="feature">
+                <span>📱</span>
+                <h3>QR Check-In</h3>
+                <p>Scan participant QR codes.</p>
+            </div>
+
+            <div class="feature">
+                <span>⌨️</span>
+                <h3>Manual Check-In</h3>
+                <p>Enter participant codes manually.</p>
+            </div>
+
+            <div class="feature">
+                <span>📊</span>
+                <h3>Live Dashboard</h3>
+                <p>View updated attendance counts.</p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>EventSync - Live Workshop Check-In</p>
+    <p>Powered by Python Flask</p>
+</footer>
+
+</body>
+</html>

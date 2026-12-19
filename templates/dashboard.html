@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSync Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">Event<span>Sync</span></div>
+    <a href="{{ url_for('logout') }}" style="color:white;">Logout</a>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <span class="tag">{{ user.role }}</span>
+        <h1>Welcome, {{ user.name }}!</h1>
+        <p>You are successfully logged in to EventSync.</p>
+    </section>
+
+    <section class="role-card">
+        {% if user.role == "ORGANIZER" %}
+            <h2>Organizer Dashboard</h2>
+            <p>Create and manage workshops and sessions.</p>
+
+        {% elif user.role == "PARTICIPANT" %}
+            <h2>Participant Dashboard</h2>
+            <p>Register for workshops and access your check-in code.</p>
+
+        {% elif user.role == "VOLUNTEER" %}
+            <h2>Volunteer Checker Dashboard</h2>
+            <p>Verify participants using QR scanning or manual entry.</p>
+        {% endif %}
+    </section>
+
+</main>
+
+</body>
+</html>

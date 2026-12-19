@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Certificate | EventSync</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+body {
+    background: #eef2f7;
+    padding: 30px;
+    color: #17243b;
+}
+
+.actions {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.actions a,
+.actions button {
+    display: inline-block;
+    border: none;
+    background: #087f83;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.certificate {
+    max-width: 950px;
+    min-height: 650px;
+    margin: auto;
+    background: white;
+    padding: 18px;
+    border: 8px solid #15334c;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+}
+
+.inner-border {
+    min-height: 598px;
+    border: 2px solid #c69b45;
+    padding: 55px 45px;
+    text-align: center;
+}
+
+.brand {
+    color: #087f83;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 4px;
+}
+
+.heading {
+    color: #15334c;
+    font-size: 43px;
+    margin-top: 35px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #8b754b;
+    font-size: 17px;
+    margin-top: 12px;
+    font-style: italic;
+}
+
+.presented {
+    margin-top: 42px;
+    font-size: 16px;
+    color: #68758a;
+}
+
+.participant-name {
+    color: #087f83;
+    font-size: 36px;
+    margin: 18px 0;
+    border-bottom: 1px solid #d9c18e;
+    padding-bottom: 12px;
+    display: inline-block;
+    min-width: 60%;
+}
+
+.description {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #526176;
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.workshop-name {
+    color: #15334c;
+    font-size: 25px;
+    margin: 14px 0;
+}
+
+.details {
+    margin-top: 28px;
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.detail {
+    min-width: 180px;
+    font-size: 13px;
+    color: #68758a;
+    line-height: 1.8;
+}
+
+.detail strong {
+    display: block;
+    color: #15334c;
+    font-size: 15px;
+}
+
+.footer {
+    margin-top: 45px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 25px;
+}
+
+.signature {
+    width: 190px;
+    border-top: 1px solid #15334c;
+    padding-top: 9px;
+    font-size: 12px;
+    color: #68758a;
+}
+
+.certificate-id {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 11px;
+    color: #8793a5;
+    margin-top: 25px;
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .actions {
+        display: none;
+    }
+
+    .certificate {
+        box-shadow: none;
+        max-width: 100%;
+        min-height: 100vh;
+        page-break-inside: avoid;
+    }
+
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 10px;
+    }
+
+    .inner-border {
+        padding: 30px 15px;
+    }
+
+    .heading {
+        font-size: 30px;
+    }
+
+    .participant-name {
+        font-size: 25px;
+    }
+
+    .footer {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="actions">
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="certificate">
+    <div class="inner-border">
+
+        <div class="brand">EVENTSYNC</div>
+
+        <h1 class="heading">CERTIFICATE</h1>
+
+        <p class="subtitle">OF PARTICIPATION</p>
+
+        <p class="presented">This certificate is proudly presented to</p>
+
+        <h2 class="participant-name">
+            {{ participant.name }}
+        </h2>
+
+        <p class="description">
+            For successfully attending the workshop session
+        </p>
+
+        <h2 class="workshop-name">
+            {{ registration.session.event.title }}
+        </h2>
+
+        <p class="description">
+            Session: {{ registration.session.title }}
+        </p>
+
+        <div class="details">
+
+            <div class="detail">
+                Workshop Location
+                <strong>{{ registration.session.event.location }}</strong>
+            </div>
+
+            <div class="detail">
+                Workshop Date
+                <strong>
+                    {{ registration.session.event.event_date.strftime('%d %B %Y') if registration.session.event.event_date else 'Not announced' }}
+                </strong>
+            </div>
+
+            <div class="detail">
+                Attendance Date
+                <strong>
+                    {{ checkin.checkin_time.strftime('%d %B %Y') if checkin.checkin_time else 'Verified' }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <div class="signature">
+                EventSync
+                <br>
+                Workshop Platform
+            </div>
+
+            <div class="signature">
+                Attendance Verified
+                <br>
+                Digital Certificate
+            </div>
+        </div>
+
+        <div class="certificate-id">
+            Participant Code: {{ participant.participant_code }}
+            &nbsp; | &nbsp;
+            Certificate generated through EventSync
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Workshops | EventSync</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3f6fa;color:#172b45}
+header{background:#10243b;color:white;padding:20px 35px;display:flex;justify-content:space-between;align-items:center}
+header a{color:#2dd4bf;text-decoration:none}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.panel{background:white;padding:26px;border-radius:14px;border:1px solid #e4eaf0;margin-bottom:25px}
+h2{margin:0 0 20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+input,textarea{width:100%;padding:12px;border:1px solid #d7e0e9;border-radius:7px;font:14px Arial}
+textarea{resize:vertical;min-height:85px}
+.full{grid-column:1/-1}
+button{background:#087f83;color:white;border:0;border-radius:7px;padding:13px 20px;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #edf1f5;font-size:13px}
+th{background:#f8fafc;color:#64748b}
+.table-wrap{overflow-x:auto}
+.actions a{display:inline-block;padding:8px 11px;background:#e7f7f5;color:#087f83;text-decoration:none;border-radius:6px;font-weight:bold;font-size:12px;margin:2px}
+.actions .report{background:#fff4df;color:#996000}
+.flash{background:#e7f7f5;color:#087f83;padding:12px;border-radius:7px;margin-bottom:15px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+    <strong>EventSync. | Workshop Manager</strong>
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+</header>
+
+<main>
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+        <h2>＋ Create New Workshop</h2>
+
+        <form method="POST" action="{{ url_for('manage_events') }}">
+            <div class="form-grid">
+
+                <div>
+                    <label>Workshop Name</label>
+                    <input type="text" name="title" required placeholder="Enter workshop name">
+                </div>
+
+                <div>
+                    <label>Session Name</label>
+                    <input type="text" name="session_title" required placeholder="Enter session name">
+                </div>
+
+                <div class="full">
+                    <label>Description</label>
+                    <textarea name="description" placeholder="Workshop description"></textarea>
+                </div>
+
+                <div>
+                    <label>Location</label>
+                    <input type="text" name="location" required placeholder="Enter venue">
+                </div>
+
+                <div>
+                    <label>Workshop Date</label>
+                    <input type="date" name="event_date" required>
+                </div>
+
+                <div>
+                    <label>Start Time</label>
+                    <input type="time" name="start_time" required>
+                </div>
+
+                <div>
+                    <label>End Time</label>
+                    <input type="time" name="end_time" required>
+                </div>
+
+                <div>
+                    <label>Seat Capacity</label>
+                    <input type="number" name="capacity" min="1" required placeholder="Example: 30">
+                </div>
+
+                <div class="full">
+                    <button type="submit">Create Workshop</button>
+                </div>
+
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>All Workshops</h2>
+
+        <div class="table-wrap">
+            {% if event_details %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workshop</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Registered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in event_details %}
+                    <tr>
+                        <td>{{ item.event.title }}</td>
+                        <td>{{ item.event.event_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ item.event.location }}</td>
+                        <td>{{ item.registered }}</td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit_event', event_id=item.event.id) }}">Edit</a>
+                            <a href="{{ url_for('organizer_participants', event_id=item.event.id) }}">Participants</a>
+                            <a class="report" href="{{ url_for('organizer_attendance', event_id=item.event.id) }}">Attendance</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No workshops available yet.</p>
+            {% endif %}
+        </div>
+    </section>
+</main>
+</body>
+</html>

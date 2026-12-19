@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSync | Audit Logs</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #10243b, #2563eb);
+            color: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #dbeafe;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #10243b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .count {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #eaf1fb;
+            color: #10243b;
+            text-align: left;
+            padding: 15px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .success {
+            color: #15803d;
+            background: #dcfce7;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .rejected {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Audit Logs</h1>
+        <p>EventSync – Live Workshop Check-In System</p>
+        <p>Monitor and review all recorded system activities.</p>
+    </div>
+
+    <div class="top-bar">
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+        <div class="count">
+            Total Activities: {{ audit_logs|length }}
+        </div>
+    </div>
+
+    <div class="table-card">
+
+        {% if audit_logs %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Action</th>
+                    <th>Actor</th>
+                    <th>Old State</th>
+                    <th>New State</th>
+                    <th>Result</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for log in audit_logs %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ log.action or '-' }}</td>
+
+                    <td>{{ log.actor or '-' }}</td>
+
+                    <td>{{ log.old_state or '-' }}</td>
+
+                    <td>{{ log.new_state or '-' }}</td>
+
+                    <td>
+                        {% if log.result == 'SUCCESS' %}
+                            <span class="success">SUCCESS</span>
+                        {% else %}
+                            <span class="rejected">
+                                {{ log.result or 'UNKNOWN' }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if log.created_at %}
+                            {{ log.created_at.strftime('%d-%m-%Y %I:%M:%S %p') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>No Audit Records Found</h3>
+            <p>System activities will appear here.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
